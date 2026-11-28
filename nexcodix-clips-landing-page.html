@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="ShortScout turns one long video into ready-to-post Shorts, Reels and TikToks — word-by-word captions in 30+ languages, face-tracked 9:16 reframe, watermark-free 1080p. First video free, no card." />
+    <link rel="icon" href="data:," />
+    <title>ShortScout — Long videos in. Viral-ready clips out.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fbfaf7;
+        --panel: #ffffff;
+        --panel-2: #f3f0e9;
+        --ink: #17150f;
+        --muted: #5d584e;
+        --line: #e4ded1;
+        --accent: #c93312;
+        --accent-bright: #e8491f;
+        --accent-soft: rgba(201, 51, 18, 0.08);
+        --lime: #4c7a06;
+        --shadow: 0 18px 44px rgba(23, 21, 15, 0.10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0b0d;
+          --panel: #141416;
+          --panel-2: #1b1b1f;
+          --ink: #f5f3ef;
+          --muted: #a8a399;
+          --line: #26262c;
+          --accent: #ff5a36;
+          --accent-bright: #ff5a36;
+          --accent-soft: rgba(255, 90, 54, 0.12);
+          --lime: #bff747;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      a { color: var(--accent); }
+      img { max-width: 100%; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- top bar ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 40;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-in { display: flex; align-items: center; gap: 20px; min-height: 60px; }
+      .brand { font-weight: 900; font-size: 19px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+      .brand .dot { color: var(--accent); }
+      .brand small { display: block; font-weight: 600; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+      .nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+      .nav a.nl {
+        color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px;
+        padding: 10px 12px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 8px;
+      }
+      .nav a.nl:hover { background: var(--panel-2); }
+      @media (max-width: 720px) {
+        .nav a.nl { display: none; }
+        .nav .btn { white-space: nowrap; padding: 9px 13px; font-size: 14px; }
+        .brand small { display: none; }
+      }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 46px; padding: 12px 22px; border-radius: 10px;
+        font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+        border: 1px solid transparent; text-decoration: none; transition: transform .12s ease, background .12s ease;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-primary:hover { background: var(--accent-bright); }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+      .btn-ghost:hover { background: var(--panel-2); }
+      .btn-sm { min-height: 42px; padding: 9px 16px; font-size: 15px; }
+
+      /* ---------- hero ---------- */
+      .hero {
+        padding: 56px 0 30px;
+        background-image: repeating-linear-gradient(to right, var(--line) 0, var(--line) 1px, transparent 1px, transparent 112px);
+        background-size: 100% 100%;
+        border-bottom: 1px solid var(--line);
+      }
+      .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; }
+      @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 36px; } }
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 1px solid var(--line); background: var(--panel);
+        border-radius: 999px; padding: 7px 14px; font-size: 13.5px; font-weight: 600; color: var(--muted);
+      }
+      .status-pill .pulse { width: 8px; height: 8px; border-radius: 50%; background: #35c759; box-shadow: 0 0 0 0 rgba(53,199,89,.5); animation: pulse 2.2s infinite; }
+      @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(53,199,89,.45);} 70% { box-shadow: 0 0 0 8px rgba(53,199,89,0);} 100% { box-shadow: 0 0 0 0 rgba(53,199,89,0);} }
+      @media (prefers-reduced-motion: reduce) { .status-pill .pulse { animation: none; } html { scroll-behavior: auto; } }
+      h1 {
+        font-size: clamp(38px, 5.4vw, 58px); line-height: 1.04; letter-spacing: -0.03em;
+        font-weight: 900; margin: 20px 0 16px;
+      }
+      h1 .hl { color: var(--accent); }
+      .lede { font-size: 19px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
+      .lede strong { color: var(--ink); }
+
+      .paste-box {
+        display: flex; gap: 8px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px; box-shadow: var(--shadow); max-width: 560px;
+      }
+      .paste-box input {
+        flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+        font: inherit; font-size: 16px; padding: 10px 12px; min-height: 46px; outline: none;
+      }
+      .paste-box input::placeholder { color: var(--muted); }
+      .paste-msg { display: none; margin: 12px 2px 0; font-size: 15px; font-weight: 600; color: var(--ink); max-width: 560px; }
+      .paste-msg.show { display: block; }
+      .hero-micro { margin: 14px 2px 0; font-size: 14.5px; color: var(--muted); }
+      .hero-micro b { color: var(--ink); }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; align-items: center; }
+      .copy-chip {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 46px;
+        border: 1px dashed var(--line); border-radius: 10px; padding: 8px 14px;
+        background: var(--panel); font-size: 15px;
+      }
+      .copy-chip button {
+        font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        border-radius: 7px; padding: 8px 12px; min-height: 36px;
+      }
+
+      /* ---------- phone mock / clip cards (device UI: always dark) ---------- */
+      .stage { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: start; }
+      @media (max-width: 520px) { .stage { grid-template-columns: 1fr; } .phone { margin: 0 auto; } }
+      .phone {
+        width: 250px; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; position: relative;
+        background: #101013; border: 1px solid #2c2c31; color: #f5f3ef;
+        box-shadow: 0 30px 60px rgba(0,0,0,.35);
+        display: flex; flex-direction: column;
+      }
+      .phone-top { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 0; font-size: 11px; }
+      .rec { display: inline-flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono", monospace; letter-spacing: .08em; color: #cfccc4; }
+      .rec i { width: 8px; height: 8px; border-radius: 50%; background: #ff4b2e; display: inline-block; }
+      .score-chip {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px;
+        background: #bff747; color: #131503; border-radius: 999px; padding: 4px 10px;
+        white-space: nowrap; flex: none;
+      }
+      .phone-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 20px; gap: 14px; }
+      .speaker-face {
+        width: 74px; height: 74px; border-radius: 50%; margin: 0 auto;
+        background: radial-gradient(circle at 35% 32%, #ffb59d, #e8491f 68%, #a92c0d);
+        border: 3px solid rgba(255,255,255,.25);
+      }
+      .cap-line { text-align: center; font-weight: 800; font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; }
+      .cap-line .w { opacity: .38; transition: opacity .15s ease, color .15s ease, background .15s ease; border-radius: 4px; padding: 0 2px; }
+      .cap-line .w.on { opacity: 1; color: #ffd23e; }
+      .cap-line .w.done { opacity: .92; }
+      .phone-title { text-align: center; font-size: 12.5px; color: #b9b5aa; font-family: "IBM Plex Mono", monospace; }
+      .phone-bottom { padding: 0 16px 16px; }
+      .pbar { height: 5px; border-radius: 99px; background: #2c2c31; overflow: hidden; }
+      .pbar i { display: block; height: 100%; width: 12%; background: #ff5a36; border-radius: 99px; transition: width .45s linear; }
+      .phone-meta { display: flex; justify-content: space-between; margin-top: 9px; font-size: 11px; color: #b9b5aa; font-family: "IBM Plex Mono", monospace; }
+      .cap-toggle {
+        margin-top: 10px; width: 100%; min-height: 40px; border-radius: 9px; cursor: pointer;
+        border: 1px solid #2c2c31; background: #1b1b1f; color: #f5f3ef; font: inherit; font-size: 13.5px; font-weight: 600;
+      }
+      .clip-stack { display: flex; flex-direction: column; gap: 12px; }
+      .clip-card {
+        background: #141416; border: 1px solid #2c2c31; border-radius: 14px; padding: 14px 16px; color: #f5f3ef;
+      }
+      @media (prefers-color-scheme: light) { .clip-card { box-shadow: 0 14px 30px rgba(23,21,15,.14); } }
+      .clip-card .row1 { display: flex; align-items: center; gap: 10px; }
+      .clip-card .thumb {
+        width: 40px; height: 52px; border-radius: 8px; flex: none;
+        background: linear-gradient(160deg, #3a3a40, #1d1d21); position: relative;
+      }
+      .clip-card .thumb::after {
+        content: ""; position: absolute; inset: 0; margin: auto; width: 0; height: 0;
+        border-left: 11px solid #f5f3ef; border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+      }
+      .clip-card h3 { margin: 0; font-size: 15.5px; line-height: 1.3; font-weight: 700; }
+      .clip-card .why { margin: 6px 0 0; font-size: 13.5px; color: #b9b5aa; line-height: 1.45; }
+      .clip-card .meta { display: flex; gap: 8px; align-items: center; margin-top: 9px; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: #b9b5aa; }
+      .score-chip.sm { font-size: 11px; padding: 3px 8px; }
+      .stage-note { grid-column: 1 / -1; font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+      /* ---------- stats ---------- */
+      .stats { border-bottom: 1px solid var(--line); }
+      .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+      @media (max-width: 760px) { .stats-grid { grid-template-columns: 1fr; } }
+      .stat { padding: 30px 26px 26px; border-left: 1px solid var(--line); }
+      .stat:first-child { border-left: 0; padding-left: 2px; }
+      @media (max-width: 760px) { .stat { border-left: 0; border-top: 1px solid var(--line); padding-left: 2px; } .stat:first-child { border-top: 0; } }
+      .stat .num { font-size: clamp(30px, 3.6vw, 42px); font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+      .stat .num em { font-style: normal; color: var(--accent); }
+      .stat p { margin: 9px 0 0; color: var(--muted); font-size: 15px; }
+      .stat .src { font-size: 12.5px; margin-top: 8px; }
+      .src a { color: var(--muted); }
+
+      /* ---------- sections ---------- */
+      section.block { padding: 64px 0; border-bottom: 1px solid var(--line); }
+      .kicker { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+      h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 900; letter-spacing: -0.025em; line-height: 1.12; margin: 0 0 14px; max-width: 22em; }
+      .sub { color: var(--muted); font-size: 17.5px; max-width: 44em; margin: 0 0 34px; }
+      .sub strong, .sub b { color: var(--ink); }
+
+      .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 540px) { .steps { grid-template-columns: 1fr; } }
+      .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+      .step .n { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600; color: var(--accent); }
+      .step h3 { margin: 10px 0 8px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+      .step p { margin: 0; color: var(--muted); font-size: 15px; }
+      .step p b { color: var(--ink); }
+
+      .for-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+      .for-chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 9px 16px; font-size: 14.5px; font-weight: 600; min-height: 40px; display: inline-flex; align-items: center; }
+
+      /* language section */
+      .lang-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: start; }
+      @media (max-width: 880px) { .lang-grid { grid-template-columns: 1fr; } }
+      .err-table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 15.5px; }
+      .err-table caption { text-align: left; font-weight: 700; padding: 0 0 10px; font-size: 15px; }
+      .err-table th, .err-table td { text-align: left; padding: 13px 16px; border-top: 1px solid var(--line); }
+      .err-table thead th { border-top: 0; font-size: 12.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .err-table td.v { font-family: "IBM Plex Mono", monospace; font-weight: 600; text-align: right; }
+      .err-table th.v { text-align: right; }
+      .err-bar { height: 6px; border-radius: 99px; background: var(--panel-2); margin-top: 6px; overflow: hidden; }
+      .err-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+      .lang-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+      .lang-points li { padding: 16px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
+      .lang-points li:first-child { border-top: 0; padding-top: 2px; }
+      .lang-points .ic { color: var(--accent); margin-top: 2px; }
+      .lang-points h3 { margin: 0 0 4px; font-size: 16.5px; font-weight: 800; }
+      .lang-points p { margin: 0; color: var(--muted); font-size: 15px; }
+      .script-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+      .script-chip { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; }
+      .script-chip small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+
+      /* features */
+      .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }
+      @media (max-width: 760px) { .feat-grid { grid-template-columns: 1fr; } }
+      .feat { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 17px 0; border-top: 1px solid var(--line); }
+      .feat .ic { color: var(--accent); margin-top: 3px; }
+      .feat h3 { margin: 0 0 3px; font-size: 16.5px; font-weight: 800; }
+      .feat p { margin: 0; color: var(--muted); font-size: 15px; }
+      .roadmap-note { margin-top: 26px; background: var(--panel-2); border-radius: var(--radius); padding: 18px 22px; font-size: 15.5px; color: var(--muted); }
+      .roadmap-note b { color: var(--ink); }
+
+      /* pricing */
+      .toggle-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 26px; }
+      .toggle { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+      .toggle button {
+        font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; border: 0; border-radius: 999px;
+        padding: 10px 20px; min-height: 42px; background: transparent; color: var(--muted);
+      }
+      .toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      .toggle-note { font-size: 14.5px; color: var(--muted); }
+      .free-strip {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;
+        background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius);
+        padding: 18px 22px; margin-bottom: 16px;
+      }
+      .free-strip .fs-price { font-size: 30px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+      .free-strip .fs-text { color: var(--muted); font-size: 15px; flex: 1 1 320px; margin: 0; }
+      .free-strip .fs-text b { color: var(--ink); }
+      .price-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: stretch; }
+      @media (max-width: 1020px) { .price-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 560px) { .price-grid { grid-template-columns: 1fr; } }
+      .plan { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; }
+      .plan.hot { border-color: var(--accent); box-shadow: var(--shadow); }
+      .plan .tag { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+      .plan.hot .tag { color: var(--accent); }
+      .plan .price { font-size: 40px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; margin: 14px 0 4px; }
+      .plan .price small { font-size: 17px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+      .plan .per { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; min-height: 22px; }
+      .plan ul { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15.5px; }
+      .plan ul li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+      .plan ul .ck { color: var(--accent); font-weight: 900; }
+      .plan .btn { margin-top: auto; }
+      .meter-note { margin-top: 18px; font-size: 15px; color: var(--muted); background: var(--accent-soft); border-radius: var(--radius); padding: 16px 20px; }
+      .meter-note b { color: var(--ink); }
+
+      /* calculator */
+      .calc { margin-top: 34px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 28px; }
+      .calc h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+      .calc p.intro { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+      .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+      @media (max-width: 820px) { .calc-grid { grid-template-columns: 1fr; } }
+      .slider-block label { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+      .slider-block label output { font-family: "IBM Plex Mono", monospace; color: var(--accent); }
+      .slider-block { margin-bottom: 20px; }
+      input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+      .calc-out { border-top: 1px solid var(--line); }
+      .calc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+      .calc-row .who { font-weight: 700; }
+      .calc-row .amt { font-family: "IBM Plex Mono", monospace; font-weight: 600; text-align: right; }
+      .calc-row.us .amt { color: var(--accent); }
+      .calc-total { font-size: 15px; color: var(--muted); margin: 0 0 14px; }
+      .calc-total b { color: var(--ink); font-family: "IBM Plex Mono", monospace; }
+      .calc-foot { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+
+      /* comparison */
+      .cmp-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+      table.cmp { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15.5px; }
+      table.cmp th, table.cmp td { text-align: left; padding: 14px 18px; border-top: 1px solid var(--line); vertical-align: top; }
+      table.cmp thead th { border-top: 0; font-size: 16px; }
+      table.cmp thead th.us { color: var(--accent); }
+      table.cmp tbody th { font-weight: 600; color: var(--muted); font-size: 14.5px; width: 26%; }
+      table.cmp td.us { font-weight: 700; }
+      .cmp-foot { font-size: 13.5px; color: var(--muted); margin-top: 12px; }
+      @media (max-width: 640px) {
+        .cmp-wrap { overflow: visible; border: 0; background: transparent; }
+        table.cmp { min-width: 0; }
+        table.cmp thead { display: none; }
+        table.cmp, table.cmp tbody, table.cmp tr, table.cmp th, table.cmp td { display: block; width: 100%; }
+        table.cmp tbody tr { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+        table.cmp tbody th {
+          width: 100%; border-top: 0; background: var(--panel-2); color: var(--ink);
+          font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600;
+          text-transform: uppercase; letter-spacing: .12em; padding: 11px 16px;
+        }
+        table.cmp td { border-top: 1px solid var(--line); padding: 11px 16px; font-weight: 500; }
+        table.cmp td.us { background: var(--accent-soft); }
+        table.cmp td::before {
+          content: attr(data-label); display: block; margin-bottom: 2px;
+          color: var(--muted); font-weight: 700; font-size: 13px;
+        }
+        table.cmp td.us::before { color: var(--accent); }
+      }
+
+      /* faq */
+      .faq-list { max-width: 820px; }
+      details.faq { border-top: 1px solid var(--line); }
+      details.faq:last-child { border-bottom: 1px solid var(--line); }
+      details.faq summary {
+        cursor: pointer; font-weight: 700; font-size: 17.5px; padding: 18px 34px 18px 0; position: relative;
+        list-style: none; min-height: 48px; display: flex; align-items: center;
+      }
+      details.faq summary::-webkit-details-marker { display: none; }
+      details.faq summary::after { content: "+"; position: absolute; right: 4px; font-size: 24px; font-weight: 400; color: var(--accent); }
+      details.faq[open ] summary::after { content: "–"; }
+      details.faq .a { padding: 0 34px 20px 0; color: var(--muted); font-size: 16px; }
+      details.faq .a b { color: var(--ink); }
+
+      /* final cta */
+      .final { padding: 72px 0; text-align: left; }
+      .final h2 { max-width: 16em; }
+      .final .dm-line { font-size: 19px; color: var(--muted); max-width: 40em; }
+      .final .dm-line b { color: var(--ink); }
+
+      footer { padding: 34px 0 44px; }
+      .foot-grid { display: flex; flex-wrap: wrap; gap: 18px 40px; justify-content: space-between; }
+      footer p { margin: 0; font-size: 14px; color: var(--muted); max-width: 62em; }
+      footer .srcs { margin-top: 12px; font-size: 12.5px; }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="#top">Short<span class="dot">Scout</span><small>by @noumanshahzadx</small></a>
+        <nav class="nav" aria-label="Page">
+          <a class="nl" href="#how">How it works</a>
+          <a class="nl" href="#languages">Languages</a>
+          <a class="nl" href="#pricing">Pricing</a>
+          <a class="nl" href="#faq">FAQ</a>
+          <a class="btn btn-primary btn-sm" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">DM “CLIPS” on X</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ============ HERO ============ -->
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="status-pill"><span class="pulse" aria-hidden="true"></span> Early access — first batch opening soon</span>
+            <h1>One long video in.<br />A week of <span class="hl">clips</span> out.</h1>
+            <p class="lede">Paste a YouTube link or upload a recording. ShortScout finds the best moments, adds <strong>word-by-word captions</strong>, and reframes to 9:16 — ready for Shorts, Reels and TikTok, in <strong>30+ languages</strong>.</p>
+
+            <form class="paste-box" id="pasteForm">
+              <input type="text" id="pasteInput" inputmode="url" autocomplete="off" placeholder="Paste a YouTube link…" aria-label="Paste a YouTube link" />
+              <button class="btn btn-primary" type="submit">Clip it</button>
+            </form>
+            <p class="paste-msg" id="pasteMsg" role="status"></p>
+            <p class="hero-micro"><b>First video free</b> — no card required. Full captions and 9:16 export included.</p>
+
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">Get early access — DM “CLIPS”</a>
+              <span class="copy-chip mono">DM word: <b>CLIPS</b>
+                <button type="button" id="copyBtn">Copy</button>
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <div class="stage" aria-label="Preview of the clips ShortScout produces from one episode">
+              <div>
+                <div class="phone">
+                  <div class="phone-top">
+                    <span class="rec"><i></i>EP. 42 · CLIP 1</span>
+                    <span class="score-chip">Score 87</span>
+                  </div>
+                  <div class="phone-mid">
+                    <div class="speaker-face"></div>
+                    <div class="cap-line" id="capLine">
+                      <span class="w">Nobody</span> <span class="w">tells</span> <span class="w">you</span> <span class="w">this</span> <span class="w">about</span> <span class="w">growing</span> <span class="w">a</span> <span class="w">podcast</span>
+                    </div>
+                    <div class="phone-title">“The mistake in your first 10 episodes”</div>
+                  </div>
+                  <div class="phone-bottom">
+                    <div class="pbar"><i id="pbarFill"></i></div>
+                    <div class="phone-meta"><span id="ptime">0:04 / 0:38</span><span>9:16 · 1080p</span></div>
+                    <button class="cap-toggle" type="button" id="capToggle">Pause caption demo</button>
+                  </div>
+                </div>
+              </div>
+              <div class="clip-stack" aria-hidden="true">
+                <div class="clip-card">
+                  <div class="row1">
+                    <div class="thumb"></div>
+                    <h3>“Why your guest’s first answer is always the clip”</h3>
+                  </div>
+                  <p class="why">Strong opening claim, clean punchline.</p>
+                  <div class="meta"><span class="score-chip sm">Score 82</span><span>0:44</span><span>Captions: EN</span></div>
+                </div>
+                <div class="clip-card">
+                  <div class="row1">
+                    <div class="thumb"></div>
+                    <h3 lang="ur" dir="rtl" style="text-align:right">یہ غلطی ہر پوڈکاسٹر کرتا ہے</h3>
+                  </div>
+                  <p class="why">Urdu segment, script set manually.</p>
+                  <div class="meta"><span class="score-chip sm">Score 79</span><span>0:31</span><span>Captions: اردو</span></div>
+                </div>
+                <div class="clip-card">
+                  <div class="row1">
+                    <div class="thumb"></div>
+                    <h3>“The 20-second story that sold the course”</h3>
+                  </div>
+                  <p class="why">Complete story arc with a payoff.</p>
+                  <div class="meta"><span class="score-chip sm">Score 76</span><span>0:52</span><span>Captions: EN</span></div>
+                </div>
+              </div>
+              <p class="stage-note">One episode in — a ranked list of scored, captioned clips out.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ STATS ============ -->
+      <div class="stats">
+        <div class="wrap stats-grid">
+          <div class="stat">
+            <div class="num">200<em>bn</em></div>
+            <p>YouTube Shorts views <b>every day</b> — short clips are how new listeners find your show.</p>
+          </div>
+          <div class="stat">
+            <div class="num">4–8 <em>hrs</em></div>
+            <p>What manual repurposing takes per episode — or <b>$150–500</b> paid to an editor. ShortScout cuts it to minutes.</p>
+          </div>
+          <div class="stat">
+            <div class="num">8–15 <em>clips</em></div>
+            <p>Ranked clips from a typical 45–60 minute episode, ready in about <b>5–10 minutes</b>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ HOW IT WORKS ============ -->
+      <section class="block" id="how">
+        <div class="wrap">
+          <p class="kicker">How it works</p>
+          <h2>From full episode to posted clip, in one sitting</h2>
+          <p class="sub">Four steps — no timeline editing, no scrubbing through footage.</p>
+          <div class="steps">
+            <div class="step">
+              <span class="n">01</span>
+              <h3>Paste or upload</h3>
+              <p>Drop in a <b>YouTube link</b>, MP4, or Zoom / Drive recording. Credit cost shown <b>before</b> processing.</p>
+            </div>
+            <div class="step">
+              <span class="n">02</span>
+              <h3>AI finds the moments</h3>
+              <p>A ranked list of <b>8–15 clips</b>, each with a score and a one-line reason it was picked.</p>
+            </div>
+            <div class="step">
+              <span class="n">03</span>
+              <h3>Captions &amp; reframe</h3>
+              <p><b>Word-by-word captions</b> you can edit, plus a face-tracked <b>9:16 crop</b> — split-screen for two-person interviews.</p>
+            </div>
+            <div class="step">
+              <span class="n">04</span>
+              <h3>Export &amp; post</h3>
+              <p><b>Watermark-free 1080p</b> MP4 with title and hashtags written. Download and post.</p>
+            </div>
+          </div>
+          <div class="for-row" aria-label="Who it is made for">
+            <span class="for-chip">Podcasts &amp; interviews</span>
+            <span class="for-chip">Coaches &amp; course creators</span>
+            <span class="for-chip">Webinars &amp; Zoom calls</span>
+            <span class="for-chip">Sermons &amp; lectures</span>
+            <span class="for-chip">YouTube videos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LANGUAGES ============ -->
+      <section class="block" id="languages">
+        <div class="wrap">
+          <p class="kicker">Languages</p>
+          <h2>Captions in 30+ languages, done properly</h2>
+          <p class="sub">Most tools are tuned for English — and it shows in other languages, accents and scripts. ShortScout lets you set the language and script yourself, so captions come out the way the language is actually written.</p>
+          <div class="lang-grid">
+            <div>
+              <table class="err-table">
+                <caption>Caption error rate by language — leading speech AI</caption>
+                <thead>
+                  <tr><th scope="col">Language</th><th scope="col" class="v">Character error rate</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>English<div class="err-bar"><i style="width:14%"></i></div></td>
+                    <td class="v">2.6%</td>
+                  </tr>
+                  <tr>
+                    <td>Urdu<div class="err-bar"><i style="width:44%"></i></div></td>
+                    <td class="v">8.1%</td>
+                  </tr>
+                  <tr>
+                    <td>Hindi<div class="err-bar"><i style="width:53%"></i></div></td>
+                    <td class="v">9.7%</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="cmp-foot">Whisper large-v3-turbo, FLEURS benchmark (Oct 2026). Higher = more errors to fix. Source: <a href="https://speakscribe.me/news/whisper-ai-transcription-free-online" target="_blank" rel="noopener">SpeakScribe</a>.</p>
+            </div>
+            <ul class="lang-points">
+              <li>
+                <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+                <div>
+                  <h3>You pick the language and the script</h3>
+                  <p>Set the language and script — Urdu script or Roman, Devanagari, Latin, Arabic — before processing. No auto-detect guessing.</p>
+                </div>
+              </li>
+              <li>
+                <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg></span>
+                <div>
+                  <h3>Captions rendered the way the language is written</h3>
+                  <p>Correct script shaping and right-to-left layout where the language needs it.</p>
+                </div>
+              </li>
+              <li>
+                <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+                <div>
+                  <h3>A custom-words dictionary</h3>
+                  <p>Teach names, shows and brands once — captions stop “correcting” them.</p>
+                </div>
+              </li>
+              <li>
+                <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <div>
+                  <h3>And any word is one click to fix</h3>
+                  <p>Click any word to correct it — no re-export needed.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="script-chips" aria-label="Example caption languages and scripts at launch">
+            <span class="script-chip">English<small>&nbsp;· captions</small></span>
+            <span class="script-chip">Español<small>&nbsp;· captions</small></span>
+            <span class="script-chip" lang="hi">हिन्दी<small>&nbsp;· Devanagari</small></span>
+            <span class="script-chip" lang="ur" dir="rtl">اردو<small>&nbsp;· Urdu script</small></span>
+            <span class="script-chip" lang="ar" dir="rtl">العربية<small>&nbsp;· RTL</small></span>
+            <span class="script-chip">+ 25 more<small>&nbsp;· at launch</small></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FEATURES ============ -->
+      <section class="block" id="features">
+        <div class="wrap">
+          <p class="kicker">What’s inside</p>
+          <h2>The essentials, done properly</h2>
+          <p class="sub">Built around what matters most: <strong>caption quality, price per minute, and the fewest clicks to a posted clip</strong>.</p>
+          <div class="feat-grid">
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h13"/></svg></span>
+              <div><h3>Ranked clips, with the reason</h3><p>Every clip has a score and a one-line reason. Regenerate by topic — “find the part about pricing.”</p></div>
+            </div>
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 12h4"/><path d="M7 15.5h7"/><path d="M15 8.5h2"/></svg></span>
+              <div><h3>Word-level captions you can fix</h3><p>Animated captions in several styles, keyword highlighting, per-speaker colours — click any word to correct it.</p></div>
+            </div>
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3"/></svg></span>
+              <div><h3>Face-tracked 9:16 reframe</h3><p>The crop follows the active speaker — no jitter, no lost faces. 1:1 and 16:9 included.</p></div>
+            </div>
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></svg></span>
+              <div><h3>Edit by editing the transcript</h3><p>Delete a word, cut the video. Remove silences and fillers; adjust in/out points by hand.</p></div>
+            </div>
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16v-5"/><path d="M11 16V8"/><path d="M16 16v-8"/><path d="M21 16V5"/></svg></span>
+              <div><h3>Titles &amp; hashtags, written for you</h3><p>A hook, title, description and hashtags per clip — tailored per platform.</p></div>
+            </div>
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4Z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg></span>
+              <div><h3>Your brand kit on every clip</h3><p>Logo, colours, font and caption preset applied to the whole batch in one click.</p></div>
+            </div>
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></span>
+              <div><h3>Watermark-free 1080p export</h3><p>On every paid plan. Your library keeps your clips and history while subscribed.</p></div>
+            </div>
+            <div class="feat">
+              <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 5v4h4"/><path d="M12 7v5l3 3"/></svg></span>
+              <div><h3>A credit meter you can predict</h3><p>Cost shown before you process. Failed jobs refund their credits automatically.</p></div>
+            </div>
+          </div>
+          <div class="roadmap-note"><b>Coming soon:</b> direct posting to TikTok, Shorts and Reels, per-clip analytics, B-roll and dubbing.</div>
+        </div>
+      </section>
+
+      <!-- ============ PRICING ============ -->
+      <section class="block" id="pricing">
+        <div class="wrap">
+          <p class="kicker">Pricing</p>
+          <h2>Simple, transparent pricing</h2>
+          <p class="sub"><strong>1 credit = 1 minute of input video.</strong> A 60-minute episode costs 60 credits and returns 8–15 clips. Pick the plan that fits your volume — every plan includes the full feature set.</p>
+
+          <div class="toggle-row">
+            <div class="toggle" role="group" aria-label="Billing period">
+              <button type="button" id="billMonthly" aria-pressed="false">Monthly</button>
+              <button type="button" id="billYearly" aria-pressed="true">Yearly</button>
+            </div>
+            <span class="toggle-note" id="billNote">Yearly billing — the lower price on every plan.</span>
+          </div>
+
+          <div class="free-strip">
+            <span class="fs-price">$0</span>
+            <p class="fs-text"><b>Free trial — one full video, no card.</b> Full ranked clip list, word-by-word captions, 9:16 reframe, real exports you can post.</p>
+            <a class="btn btn-ghost btn-sm" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">Claim it — DM “CLIPS”</a>
+          </div>
+
+          <div class="price-grid">
+            <div class="plan">
+              <span class="tag">Starter</span>
+              <div class="price"><span data-price data-yearly="$9" data-monthly="$12">$9</span><small> /month</small></div>
+              <p class="per" data-per data-yearly="Billed yearly · $12/month on monthly billing" data-monthly="Billed monthly · $9/month on yearly billing">Billed yearly · $12/month on monthly billing</p>
+              <ul>
+                <li><span class="ck">✓</span><span><b>300 input minutes a month</b> — about five hour-long episodes</span></li>
+                <li><span class="ck">✓</span><span>Word-by-word captions in 30+ languages, with script choice</span></li>
+                <li><span class="ck">✓</span><span>Face-tracked 9:16 reframe, watermark-free 1080p</span></li>
+                <li><span class="ck">✓</span><span>Brand kit on every clip</span></li>
+                <li><span class="ck">✓</span><span>Top-up credits when you run out</span></li>
+              </ul>
+              <a class="btn btn-ghost" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">Start with Starter — DM “CLIPS”</a>
+            </div>
+            <div class="plan hot">
+              <span class="tag">Pro — most popular</span>
+              <div class="price"><span data-price data-yearly="$19" data-monthly="$24">$19</span><small> /month</small></div>
+              <p class="per" data-per data-yearly="Billed yearly · $24/month on monthly billing" data-monthly="Billed monthly · $19/month on yearly billing">Billed yearly · $24/month on monthly billing</p>
+              <ul>
+                <li><span class="ck">✓</span><span><b>900 input minutes a month</b> — a weekly show, fully covered</span></li>
+                <li><span class="ck">✓</span><span>Everything in Starter</span></li>
+                <li><span class="ck">✓</span><span>Priority processing — clips ready faster</span></li>
+                <li><span class="ck">✓</span><span>Advanced caption styles + keyword highlighting</span></li>
+                <li><span class="ck">✓</span><span>Regenerate clips by topic</span></li>
+                <li><span class="ck">✓</span><span>Failed jobs refund their credits, automatically</span></li>
+              </ul>
+              <a class="btn btn-primary" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">Go Pro — DM “CLIPS”</a>
+            </div>
+            <div class="plan">
+              <span class="tag">Premium</span>
+              <div class="price"><span data-price data-yearly="$39" data-monthly="$49">$39</span><small> /month</small></div>
+              <p class="per" data-per data-yearly="Billed yearly · $49/month on monthly billing" data-monthly="Billed monthly · $39/month on yearly billing">Billed yearly · $49/month on monthly billing</p>
+              <ul>
+                <li><span class="ck">✓</span><span><b>2,400 input minutes a month</b> — several shows, one account</span></li>
+                <li><span class="ck">✓</span><span>Everything in Pro</span></li>
+                <li><span class="ck">✓</span><span>Fastest priority processing</span></li>
+                <li><span class="ck">✓</span><span>Multiple brand kits — one per show</span></li>
+                <li><span class="ck">✓</span><span>Early access to new features</span></li>
+              </ul>
+              <a class="btn btn-ghost" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">Go Premium — DM “CLIPS”</a>
+            </div>
+            <div class="plan">
+              <span class="tag">Team</span>
+              <div class="price"><span data-price data-yearly="$79" data-monthly="$99">$79</span><small> /month</small></div>
+              <p class="per" data-per data-yearly="Billed yearly · $99/month on monthly billing" data-monthly="Billed monthly · $79/month on yearly billing">Billed yearly · $99/month on monthly billing</p>
+              <ul>
+                <li><span class="ck">✓</span><span><b>6,000 input minutes a month</b> — built for agencies and client work</span></li>
+                <li><span class="ck">✓</span><span>Everything in Premium</span></li>
+                <li><span class="ck">✓</span><span>Separate workspaces per client</span></li>
+                <li><span class="ck">✓</span><span>A brand kit for every client</span></li>
+                <li><span class="ck">✓</span><span>Priority support, answered by a human</span></li>
+              </ul>
+              <a class="btn btn-ghost" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">Talk Team — DM “CLIPS”</a>
+            </div>
+          </div>
+
+          <p class="meter-note"><b>Cancel in one click.</b> Keep access until the period ends — no retention maze, no surprise charges. Support is answered by a human.</p>
+
+          <div class="calc" id="calculator">
+            <h3>Do the maths for your show</h3>
+            <p class="intro">Enter your publishing rhythm to compare monthly cost on yearly billing (published prices, Nov 2026).</p>
+            <div class="calc-grid">
+              <div>
+                <div class="slider-block">
+                  <label for="epRange">Episodes per month <output id="epOut" for="epRange">4</output></label>
+                  <input type="range" id="epRange" min="1" max="12" step="1" value="4" />
+                </div>
+                <div class="slider-block">
+                  <label for="lenRange">Average episode length <output id="lenOut" for="lenRange">60 min</output></label>
+                  <input type="range" id="lenRange" min="15" max="120" step="5" value="60" />
+                </div>
+                <p class="calc-total">Your input: <b id="minOut">240 min/month</b> → roughly <b id="clipOut">40 clips</b></p>
+              </div>
+              <div class="calc-out" aria-live="polite">
+                <div class="calc-row us"><span class="who">ShortScout — best-fit plan</span><span class="amt" id="costUs">$9/mo</span></div>
+                <div class="calc-row"><span class="who">OpusClip — Pro (yearly)</span><span class="amt" id="costOpus">$14.50/mo</span></div>
+                <div class="calc-row"><span class="who">Vizard — Creator (yearly)</span><span class="amt" id="costViz">$14.50/mo</span></div>
+                <p class="calc-foot" id="calcFoot"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ COMPARISON ============ -->
+      <section class="block" id="compare">
+        <div class="wrap">
+          <p class="kicker">Side by side</p>
+          <h2>ShortScout vs. the alternatives</h2>
+          <p class="sub">ShortScout wins on the <strong>lowest monthly bill</strong>, <strong>transparent metering</strong>, and <strong>language handling</strong>.</p>
+          <div class="cmp-wrap">
+            <table class="cmp">
+              <thead>
+                <tr><th scope="col"><span class="mono" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Yearly billing</span></th><th scope="col" class="us">ShortScout</th><th scope="col">OpusClip Pro</th><th scope="col">Vizard Creator</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Price</th><td class="us" data-label="ShortScout">From $9 / month (Starter · Pro $19 · Premium $39 · Team $79)</td><td data-label="OpusClip Pro">$14.50 / month</td><td data-label="Vizard Creator">$14.50 / month</td></tr>
+                <tr><th scope="row">Included per month</th><td class="us" data-label="ShortScout">300–6,000 input minutes by plan</td><td data-label="OpusClip Pro">300 credits (= 300 input min)</td><td data-label="Vizard Creator">600 credits (= 600 input min)</td></tr>
+                <tr><th scope="row">Free start</th><td class="us" data-label="ShortScout">1 full video, no card</td><td data-label="OpusClip Pro">60 credits/mo, watermarked</td><td data-label="Vizard Creator">60 credits/mo, watermarked, 720p</td></tr>
+                <tr><th scope="row">Languages</th><td class="us" data-label="ShortScout">30+ languages — you set language + script, RTL done right, custom words</td><td data-label="OpusClip Pro">Captions in 20+ languages</td><td data-label="Vizard Creator">Multilingual captions</td></tr>
+                <tr><th scope="row">Watermark on paid</th><td class="us" data-label="ShortScout">None</td><td data-label="OpusClip Pro">None</td><td data-label="Vizard Creator">None</td></tr>
+                <tr><th scope="row">If a job fails</th><td class="us" data-label="ShortScout">Credits refunded automatically</td><td data-label="OpusClip Pro">Credits spent</td><td data-label="Vizard Creator">Credits spent</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="cmp-foot">Competitor prices from <a href="https://www.opus.pro/pricing" target="_blank" rel="noopener">opus.pro</a> and <a href="https://vizard.ai/pricing" target="_blank" rel="noopener">vizard.ai</a>, Nov 2026.</p>
+        </div>
+      </section>
+
+      <!-- ============ FAQ ============ -->
+      <section class="block" id="faq">
+        <div class="wrap">
+          <p class="kicker">Questions</p>
+          <h2>Frequently asked questions</h2>
+          <div class="faq-list">
+            <details class="faq">
+              <summary>How many clips will I actually get from one video?</summary>
+              <div class="a">Typically <b>8–15 ranked clips</b> from a 45–60 minute episode. Fixing a caption word or crop is a one-click edit, not a re-render.</div>
+            </details>
+            <details class="faq">
+              <summary>Which languages are supported at launch?</summary>
+              <div class="a"><b>30+ languages</b> — English, Spanish, Hindi, Urdu, Arabic, Portuguese and more — with script choice (Urdu script or Roman, Devanagari, Latin, Arabic) and a custom-words dictionary for names and brands.</div>
+            </details>
+            <details class="faq">
+              <summary>Is the free trial really free?</summary>
+              <div class="a">Yes — <b>one full video, no card</b>, with real exports you can post.</div>
+            </details>
+            <details class="faq">
+              <summary>How do credits work, exactly?</summary>
+              <div class="a"><b>1 credit = 1 minute of input video</b>, shown before you confirm. Plans include 300 (Starter), 900 (Pro), 2,400 (Premium) or 6,000 (Team) minutes a month; top-ups cover big months, and failed jobs refund automatically.</div>
+            </details>
+            <details class="faq">
+              <summary>Can I cancel in one click?</summary>
+              <div class="a">Yes — cancel in settings, keep access until the period ends, billing stops. No email-to-cancel, no retention maze.</div>
+            </details>
+            <details class="faq">
+              <summary>What happens to my videos? Do you train on them?</summary>
+              <div class="a"><b>No.</b> Your videos are never used to train models. They stay in your project library while subscribed, and you can delete a project and its files anytime.</div>
+            </details>
+            <details class="faq">
+              <summary>When does it launch, and how do I get in?</summary>
+              <div class="a">The first early-access batch opens soon, in small numbers. <b>DM “CLIPS” to <a href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">@noumanshahzadx on X</a></b> to join.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FINAL CTA ============ -->
+      <section class="final">
+        <div class="wrap">
+          <p class="kicker">Early access</p>
+          <h2>Your next episode could be ten clips by tonight.</h2>
+          <p class="dm-line"><b>DM “CLIPS” to @noumanshahzadx on X</b> — your first video is free: full captions, 9:16 reframe, real exports, no card.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">DM “CLIPS” to @noumanshahzadx</a>
+            <span class="copy-chip mono">DM word: <b>CLIPS</b>
+              <button type="button" id="copyBtn2">Copy</button>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <p><b style="color:var(--ink)">ShortScout</b> — AI clipping by @noumanshahzadx. Follow the build at <a href="https://x.com/noumanshahzadx" target="_blank" rel="noopener">@noumanshahzadx on X</a>.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Caption demo: karaoke word highlight ---------- */
+        var words = Array.prototype.slice.call(document.querySelectorAll("#capLine .w"));
+        var fill = document.getElementById("pbarFill");
+        var ptime = document.getElementById("ptime");
+        var toggle = document.getElementById("capToggle");
+        var idx = 0, playing = true, timer = null;
+        var DUR = 38; // seconds, matches the fake clip length shown
+
+        function fmt(s) { return "0:" + (s < 10 ? "0" : "") + s; }
+        function step() {
+          words.forEach(function (w, i) {
+            w.classList.toggle("on", i === idx);
+            w.classList.toggle("done", i < idx);
+          });
+          var t = Math.round(((idx + 1) / words.length) * DUR);
+          if (fill) fill.style.width = (8 + ((idx + 1) / words.length) * 88) + "%";
+          if (ptime) ptime.textContent = fmt(Math.min(t, DUR)) + " / 0:38";
+          idx = (idx + 1) % (words.length + 2);
+          if (idx >= words.length) { idx = 0; }
+        }
+        function start() { if (!timer) { timer = setInterval(step, 460); } }
+        function stop() { if (timer) { clearInterval(timer); timer = null; } }
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) {
+          playing = false;
+          words.forEach(function (w, i) { w.classList.toggle("on", i === 3); w.classList.toggle("done", i < 3); });
+          if (toggle) toggle.textContent = "Play caption demo";
+        } else {
+          step(); start();
+        }
+        if (toggle) {
+          toggle.addEventListener("click", function () {
+            playing = !playing;
+            if (playing) { start(); toggle.textContent = "Pause caption demo"; }
+            else { stop(); toggle.textContent = "Play caption demo"; }
+          });
+        }
+
+        /* ---------- Paste-link box: honest pre-launch response ---------- */
+        var form = document.getElementById("pasteForm");
+        var input = document.getElementById("pasteInput");
+        var msg = document.getElementById("pasteMsg");
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var v = input.value.trim();
+          if (!v) {
+            msg.textContent = "Paste a link first — then DM “CLIPS” to @noumanshahzadx to get it clipped free.";
+          } else {
+            msg.textContent = "Good pick. DM “CLIPS” to @noumanshahzadx on X — this video is your free trial, no card.";
+          }
+          msg.classList.add("show");
+        });
+
+        /* ---------- Copy the DM word ---------- */
+        function wireCopy(id) {
+          var b = document.getElementById(id);
+          if (!b) return;
+          b.addEventListener("click", function () {
+            function done() {
+              var old = b.textContent;
+              b.textContent = "Copied ✓";
+              setTimeout(function () { b.textContent = old; }, 1600);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText("CLIPS").then(done, done);
+            } else { done(); }
+          });
+        }
+        wireCopy("copyBtn"); wireCopy("copyBtn2");
+
+        /* ---------- Billing toggle: swaps every plan's price ---------- */
+        var bM = document.getElementById("billMonthly");
+        var bY = document.getElementById("billYearly");
+        var note = document.getElementById("billNote");
+        var priceEls = document.querySelectorAll("[data-price]");
+        var perEls = document.querySelectorAll("[data-per]");
+        function setBilling(yearly) {
+          bY.setAttribute("aria-pressed", yearly ? "true" : "false");
+          bM.setAttribute("aria-pressed", yearly ? "false" : "true");
+          var key = yearly ? "yearly" : "monthly";
+          priceEls.forEach(function (el) { el.textContent = el.getAttribute("data-" + key); });
+          perEls.forEach(function (el) { el.textContent = el.getAttribute("data-" + key); });
+          note.textContent = yearly ? "Yearly billing — the lower price on every plan." : "Monthly billing — no lock-in, cancel in one click.";
+        }
+        bM.addEventListener("click", function () { setBilling(false); });
+        bY.addEventListener("click", function () { setBilling(true); });
+
+        /* ---------- Calculator ----------
+           Yearly-billing list prices, Nov 2026 (report-verified):
+           ShortScout Starter $9/mo incl. 300 min, top-ups beyond.
+           OpusClip Pro yearly $14.50/mo per 300-credit pack.
+           Vizard Creator yearly $14.50/mo incl. 600 credits (higher tiers cost more). */
+        var ep = document.getElementById("epRange");
+        var len = document.getElementById("lenRange");
+        var epOut = document.getElementById("epOut");
+        var lenOut = document.getElementById("lenOut");
+        var minOut = document.getElementById("minOut");
+        var clipOut = document.getElementById("clipOut");
+        var cUs = document.getElementById("costUs");
+        var cOpus = document.getElementById("costOpus");
+        var cViz = document.getElementById("costViz");
+        var foot = document.getElementById("calcFoot");
+
+        function money(n) { return "$" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ""); }
+        function calc() {
+          var e = parseInt(ep.value, 10), l = parseInt(len.value, 10);
+          var mins = e * l;
+          epOut.textContent = e;
+          lenOut.textContent = l + " min";
+          minOut.textContent = mins + " min/month";
+          clipOut.textContent = "≈" + Math.round(mins / 6) + " clips";
+          if (mins <= 300) { cUs.textContent = "$9/mo · Starter"; }
+          else if (mins <= 900) { cUs.textContent = "$19/mo · Pro"; }
+          else if (mins <= 2400) { cUs.textContent = "$39/mo · Premium"; }
+          else if (mins <= 6000) { cUs.textContent = "$79/mo · Team"; }
+          else { cUs.textContent = "$79/mo · Team + top-ups"; }
+          var packs = Math.max(1, Math.ceil(mins / 300));
+          cOpus.textContent = money(14.5 * packs) + "/mo" + (packs > 1 ? " (" + packs + " packs)" : "");
+          cViz.textContent = mins <= 600 ? "$14.50/mo" : "$14.50/mo + higher tier";
+          if (mins <= 300) {
+            foot.textContent = "Same minutes, lowest bill: $9 vs $14.50 — captions in 30+ languages included.";
+          } else if (mins <= 900) {
+            foot.textContent = "Pro covers you in one plan at $19. OpusClip needs extra packs; Vizard’s 600 credits run out partway.";
+          } else {
+            foot.textContent = "At this volume every tool meters extra minutes. Ours shows the price before you process.";
+          }
+        }
+        ep.addEventListener("input", calc);
+        len.addEventListener("input", calc);
+        calc();
+      })();
+    </script>
+  </body>
+</html>
